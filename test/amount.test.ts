@@ -116,6 +116,12 @@ describe('toMinorUnits', () => {
       expect(toMinorUnits('100.50.25')).toBe('1005025');
     });
 
+    it('refuses a text that is not one amount', () => {
+      for (const text of ['12da34', '5,000.000,00', '.', 'DA']) {
+        expect(() => toMinorUnits(text)).toThrow('valid number');
+      }
+    });
+
     it('should throw for amount with letters mixed', () => {
       expect(() => toMinorUnits('100a50')).toThrow(ValidationError);
     });

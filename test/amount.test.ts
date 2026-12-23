@@ -117,7 +117,7 @@ describe('toMinorUnits', () => {
     });
 
     it('refuses a text that is not one amount', () => {
-      for (const text of ['12da34', '5,000.000,00', '.', 'DA']) {
+      for (const text of ['12da34', '5,000.000,00', '5000 DA.', '1 500 DA,00', '.', 'DA']) {
         expect(() => toMinorUnits(text)).toThrow('valid number');
       }
     });
@@ -203,6 +203,11 @@ describe('fromMinorUnits', () => {
 
   it('should throw for invalid input', () => {
     expect(() => fromMinorUnits('invalid')).toThrow(ValidationError);
+  });
+
+  it('raises its own error for a fraction or an amount out of range', () => {
+    expect(() => fromMinorUnits(100.5)).toThrow(ValidationError);
+    expect(() => fromMinorUnits('99999999999999999999')).toThrow(ValidationError);
   });
 });
 

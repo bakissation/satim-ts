@@ -82,7 +82,16 @@ export function fromMinorUnits(minorUnits: number | string): number {
       value: minorUnits,
     });
   }
-  return Dinar.fromCentimes(value).toDinars();
+  try {
+    return Dinar.fromCentimes(value).toDinars();
+  } catch (error) {
+    if (error instanceof MoneyError) {
+      throw new ValidationError('Minor units must be a whole number in range', 'INVALID_AMOUNT', {
+        value: minorUnits,
+      });
+    }
+    throw error;
+  }
 }
 
 /**

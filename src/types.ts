@@ -1,4 +1,4 @@
-import type { Dinar } from '@bakissation/dinar';
+import type { AmountInput } from './amount.js';
 
 /**
  * Supported languages for Satim API
@@ -131,7 +131,7 @@ export interface RegisterOrderParams {
   /** Order number in the merchant's system - must be unique per transaction */
   orderNumber: string;
   /** Amount in DZD (minimum 50 DZD) - will be converted to minor units. Accepts number, string, bigint, or a `Dinar` from `@bakissation/dinar`. */
-  amount: number | string | bigint | Dinar;
+  amount: AmountInput;
   /** URL to redirect after successful payment */
   returnUrl: string;
   /** URL to redirect if payment failed */

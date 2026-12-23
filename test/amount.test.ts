@@ -14,6 +14,18 @@ describe('Dinar input (shared money type)', () => {
   it('validateAmount accepts a Dinar', () => {
     expect(validateAmount(Dinar.fromDinars(5000))).toBe(true);
   });
+  it('accepts a Dinar from another copy of the package', () => {
+    const other = { toCentimes: () => 80650 };
+    expect(other).not.toBeInstanceOf(Dinar);
+    expect(toMinorUnits(other)).toBe('80650');
+    expect(() => toMinorUnits({ toCentimes: () => 4999 })).toThrow('at least 50 DZD');
+    expect(() => toMinorUnits({ toCentimes: () => 5000.5 })).toThrow(ValidationError);
+  });
+  it('rejects a missing amount and an object that is not a Dinar', () => {
+    for (const amount of [null, undefined, {}, { toCentimes: 5000 }]) {
+      expect(() => toMinorUnits(amount as never)).toThrow(ValidationError);
+    }
+  });
   it('fromMinorUnits round-trips via dinar', () => {
     expect(fromMinorUnits('80650')).toBe(806.5);
   });

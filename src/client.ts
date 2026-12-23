@@ -15,7 +15,7 @@ import type {
 import { DEFAULTS, ENDPOINTS, VALIDATION } from './constants.js';
 import { ValidationError, SatimApiError, mapSatimErrorCode } from './errors.js';
 import { toMinorUnits } from './amount.js';
-import type { Dinar } from '@bakissation/dinar';
+import type { AmountInput } from './amount.js';
 import { makeRequest } from './http.js';
 
 /**
@@ -79,7 +79,7 @@ export interface SatimClient {
    */
   refund(
     orderId: string,
-    amountDzd: number | string | bigint | Dinar,
+    amountDzd: AmountInput,
     languageOverride?: SatimLanguage
   ): Promise<RefundOrderResponse>;
 }
@@ -408,7 +408,7 @@ async function confirmOrder(
 async function refundOrder(
   config: ResolvedConfig,
   orderId: string,
-  amountDzd: number | string | bigint | Dinar,
+  amountDzd: AmountInput,
   languageOverride?: SatimLanguage
 ): Promise<RefundOrderResponse> {
   if (!orderId || typeof orderId !== 'string') {

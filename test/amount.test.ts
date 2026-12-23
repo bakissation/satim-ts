@@ -14,6 +14,18 @@ describe('Dinar input (shared money type)', () => {
   it('validateAmount accepts a Dinar', () => {
     expect(validateAmount(Dinar.fromDinars(5000))).toBe(true);
   });
+  it('accepts a Dinar from another copy of the package', () => {
+    const other = { toCentimes: () => 80650 };
+    expect(other).not.toBeInstanceOf(Dinar);
+    expect(toMinorUnits(other)).toBe('80650');
+    expect(() => toMinorUnits({ toCentimes: () => 4999 })).toThrow('at least 50 DZD');
+    expect(() => toMinorUnits({ toCentimes: () => 5000.5 })).toThrow(ValidationError);
+  });
+  it('rejects a missing amount and an object that is not a Dinar', () => {
+    for (const amount of [null, undefined, {}, { toCentimes: 5000 }]) {
+      expect(() => toMinorUnits(amount as never)).toThrow(ValidationError);
+    }
+  });
   it('fromMinorUnits round-trips via dinar', () => {
     expect(fromMinorUnits('80650')).toBe(806.5);
   });
@@ -104,6 +116,12 @@ describe('toMinorUnits', () => {
       expect(toMinorUnits('100.50.25')).toBe('1005025');
     });
 
+    it('refuses a text that is not one amount', () => {
+      for (const text of ['12da34', '5,000.000,00', '5000 DA.', '1 500 DA,00', '.', 'DA']) {
+        expect(() => toMinorUnits(text)).toThrow('valid number');
+      }
+    });
+
     it('should throw for amount with letters mixed', () => {
       expect(() => toMinorUnits('100a50')).toThrow(ValidationError);
     });
@@ -185,6 +203,11 @@ describe('fromMinorUnits', () => {
 
   it('should throw for invalid input', () => {
     expect(() => fromMinorUnits('invalid')).toThrow(ValidationError);
+  });
+
+  it('raises its own error for a fraction or an amount out of range', () => {
+    expect(() => fromMinorUnits(100.5)).toThrow(ValidationError);
+    expect(() => fromMinorUnits('99999999999999999999')).toThrow(ValidationError);
   });
 });
 

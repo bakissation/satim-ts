@@ -40,7 +40,7 @@
     "prepublishOnly": "npm run build"
   },
   "dependencies": {
-    "@bakissation/dinar": "^1.1.0"
+    "@bakissation/dinar": "^2.0.0"
   },
   "devDependencies": {
     "@eslint/js": "^9.18.0",

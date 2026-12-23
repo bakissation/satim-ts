@@ -9,7 +9,7 @@ Creates a payment order and returns a `formUrl` to redirect the customer to.
 ```typescript
 const response = await client.register({
   orderNumber: 'ORD001',      // Required: unique order id (max 10 chars)
-  amount: 5000,                // Required: amount in DZD (min 50). number | string | bigint
+  amount: 5000,                // Required: amount in DZD (min 50). number | string | bigint | Dinar
   returnUrl: 'https://...',    // Required: success redirect URL
   failUrl: 'https://...',      // Optional: failure redirect URL
   description: 'Order desc',   // Optional
@@ -62,7 +62,9 @@ if (response.isSuccessful()) console.log('Refunded');
 
 ## Amount handling
 
-Amounts are in DZD and converted to minor units (×100) automatically. Helpers accept `number`, `string`, or `bigint`.
+Amounts are in DZD and converted to minor units (×100) automatically. Helpers accept a `number`, a `string`, a `bigint` or a `Dinar` of any version of `@bakissation/dinar`.
+
+A `string` has to hold one amount, with the currency at either end: `"5 000,50 DA"` is read, `"5000 DA."`, `"12da34"` and `"5,000.000,00"` raise a `ValidationError`.
 
 ```typescript
 import { toMinorUnits, fromMinorUnits } from '@bakissation/satim';
@@ -72,7 +74,7 @@ toMinorUnits('806.5');  // "80650"
 toMinorUnits(5000n);    // "500000" (bigint)
 fromMinorUnits(80650);  // 806.5
 
-// Rules: min 50 DZD · max 2 decimals · non-negative
+// Rules: min 50 DZD · rounded half-up to the centime · non-negative
 ```
 
 For large amounts requiring precise integer arithmetic, pass `bigint` directly to `register()` / `refund()`.
